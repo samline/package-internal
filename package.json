@@ -1,6 +1,6 @@
 {
   "name": "@samline/internal",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shared DOM helpers (auto-init, data-* readers, element targets, reduced motion) bundled into @samline packages at build time. Not a standalone public API.",
   "keywords": [
     "samline",

@@ -32,13 +32,14 @@ export default defineConfig({
 
 ## API at a glance
 
-| Export                                                                  | Purpose                                                                                                                                                                  |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `isBrowser`, `noop`                                                     | Guard DOM work so calls are no-ops without a DOM.                                                                                                                        |
-| `resolveElements(target, root?)`                                        | Element, selector, `NodeList` or array to an element array. `ElementTarget` is its type.                                                                                 |
-| `readBoolean`, `readEnum`, `readNumber`, `readNumberPair`, `readString` | Typed `data-*` readers: `(element, attributeName, fallback)`; an absent or invalid value returns the fallback.                                                           |
-| `REDUCED_MOTION_QUERY`, `prefersReducedMotion`, `onReducedMotionChange` | `prefers-reduced-motion` state and changes.                                                                                                                              |
-| `autoInit({ selector, init, root?, observe? })`                         | Run `init` once per matching element, including ones added later, and its returned cleanup when the element leaves; returns `{ refresh, destroy }`. Inert without a DOM. |
+| Export                                                                  | Purpose                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `isBrowser`, `noop`                                                     | Guard DOM work so calls are no-ops without a DOM.                                                                                                                                                           |
+| `resolveElements(target, root?)`                                        | Element (including same-origin frames), selector, `NodeList` or array to an element array. `ElementTarget` is its type.                                                                                     |
+| `readBoolean`, `readEnum`, `readNumber`, `readNumberPair`, `readString` | Typed `data-*` readers: `(element, attributeName, fallback)`; an absent or invalid value returns the fallback.                                                                                              |
+| `mediaQuery(query)`                                                     | Return a `MediaQueryList` or `null` without browser support.                                                                                                                                                |
+| `REDUCED_MOTION_QUERY`, `prefersReducedMotion`, `onReducedMotionChange` | `prefers-reduced-motion` state and changes.                                                                                                                                                                 |
+| `autoInit({ selector, init, root?, observe? })`                         | Run `init` once per matching element, including ones added later, and its returned cleanup when the element leaves the observed root; returns `{ refresh, destroy }`. Inert without a DOM or after destroy. |
 
 ## Example
 

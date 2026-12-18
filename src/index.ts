@@ -8,3 +8,4 @@ export {
   type AutoInitOptions,
   type Cleanup,
 } from './auto-init.js'
+export { mediaQuery } from './motion.js'

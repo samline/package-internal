@@ -5,7 +5,8 @@ export type ElementTarget =
   Element | string | Iterable<Element> | ArrayLike<Element> | null | undefined
 
 const isElement = (value: unknown): value is Element =>
-  typeof Element !== 'undefined' && value instanceof Element
+  typeof Element !== 'undefined' &&
+  value instanceof ((value as Element | null)?.ownerDocument?.defaultView?.Element ?? Element)
 
 /**
  * Normalize a target into a de-duplicated array of elements.

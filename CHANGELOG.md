@@ -2,6 +2,17 @@
 
 All notable changes to this package. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [semver](https://semver.org/).
 
+## [1.1.0] - 2026-12-18
+
+### Added
+
+- `mediaQuery(query)` returns a media query list or `null` where unavailable.
+
+### Fixed
+
+- Clean up elements leaving the observed root, ignore transient additions and keep destroyed controllers inert.
+- Resolve same-origin iframe elements passed directly or inside a collection.
+
 ## [1.0.0] - 2026-11-14
 
 ### Added

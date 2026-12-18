@@ -40,8 +40,9 @@ export const autoInit = ({
   const scope: ParentNode = root ?? document
   const cleanups = new Map<Element, Cleanup>()
 
+  let destroyed = false
   const initOne = (element: Element) => {
-    if (cleanups.has(element)) return
+    if (destroyed || cleanups.has(element) || !scope.contains(element)) return
     cleanups.set(element, init(element) ?? noop)
   }
 
@@ -52,10 +53,11 @@ export const autoInit = ({
     cleanup()
   }
 
-  const forEachMatch = (node: Node, callback: (element: Element) => void) => {
-    if (!(node instanceof Element)) return
-    if (node.matches(selector)) callback(node)
-    node.querySelectorAll(selector).forEach(callback)
+  const added = (node: Node) => {
+    if (node.nodeType !== 1) return
+    const element = node as Element
+    if (element.matches(selector)) initOne(element)
+    element.querySelectorAll(selector).forEach(initOne)
   }
 
   const refresh = () => scope.querySelectorAll(selector).forEach(initOne)
@@ -64,19 +66,14 @@ export const autoInit = ({
 
   if (observe && typeof MutationObserver === 'function') {
     observer = new MutationObserver(mutations => {
-      for (const mutation of mutations) {
-        mutation.removedNodes.forEach(node =>
-          forEachMatch(node, element => {
-            // A node moved inside the same document is removed and re-added in
-            // one batch; only clean up elements that really left.
-            if (!element.isConnected) destroyOne(element)
-          })
-        )
-        mutation.addedNodes.forEach(node => forEachMatch(node, initOne))
+      if (mutations.some(m => m.removedNodes.length)) {
+        for (const element of cleanups.keys()) {
+          if (!scope.contains(element)) destroyOne(element)
+        }
       }
+      for (const mutation of mutations) mutation.addedNodes.forEach(added)
     })
-    const target = scope instanceof Document ? scope.documentElement : (scope as Node)
-    observer.observe(target, { childList: true, subtree: true })
+    observer.observe(scope, { childList: true, subtree: true })
   }
 
   refresh()
@@ -84,9 +81,10 @@ export const autoInit = ({
   return {
     refresh,
     destroy: () => {
+      destroyed = true
       observer?.disconnect()
       observer = null
-      Array.from(cleanups.keys()).forEach(destroyOne)
+      for (const element of cleanups.keys()) destroyOne(element)
     },
   }
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   autoInit,
   isBrowser,
+  mediaQuery,
   noop,
   onReducedMotionChange,
   prefersReducedMotion,
@@ -196,5 +197,55 @@ describe('autoInit', () => {
     const inert = autoInit({ selector: '[data-z]', init })
     expect(inert.refresh).toBe(noop)
     expect(inert.destroy).toBe(noop)
+  })
+})
+
+describe('document and root boundaries', () => {
+  it('resolves an iframe element directly, in lists and by selector', () => {
+    const frame = document.createElement('iframe')
+    document.body.append(frame)
+    const doc = frame.contentDocument!
+    const child = doc.createElement('i')
+    doc.body.append(child)
+    expect(resolveElements(child)).toEqual([child])
+    expect(resolveElements([child, child])).toEqual([child])
+    expect(resolveElements('i', doc)).toEqual([child])
+  })
+
+  it('cleans up nodes leaving the root even when the selector changed', async () => {
+    const root = document.createElement('main')
+    root.innerHTML = '<div><i data-x></i><i data-x></i></div>'
+    document.body.append(root)
+    const cleanup = vi.fn()
+    const init = vi.fn(() => cleanup)
+    const controller = autoInit({ root, selector: '[data-x]', init })
+    const nodes = root.querySelectorAll('i')
+    document.body.append(nodes[0]!)
+    nodes[1]!.removeAttribute('data-x')
+    root.firstChild!.remove()
+    await flush()
+    expect(cleanup).toHaveBeenCalledTimes(2)
+    const transient = document.createElement('i')
+    transient.setAttribute('data-x', '')
+    root.append(transient)
+    transient.remove()
+    await flush()
+    expect(init).toHaveBeenCalledTimes(2)
+    controller.destroy()
+    root.append(transient)
+    controller.refresh()
+    controller.destroy()
+    expect(init).toHaveBeenCalledTimes(2)
+    expect(cleanup).toHaveBeenCalledTimes(2)
+  })
+
+  it('queries custom media features only when available', () => {
+    vi.stubGlobal('matchMedia', undefined)
+    expect(mediaQuery('print')).toBeNull()
+    const result = { matches: true }
+    const match = vi.fn(() => result)
+    vi.stubGlobal('matchMedia', match)
+    expect(mediaQuery('print')).toBe(result)
+    expect(match).toHaveBeenCalledWith('print')
   })
 })
